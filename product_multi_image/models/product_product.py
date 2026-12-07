@@ -31,6 +31,22 @@ class ProductProduct(models.Model):
             )
             product.image_ids = [(6, 0, images.ids)]
 
+    def _filter_by_media_attribute_values(self, attribute_values):
+        """Match one chosen value per attribute; an empty scope includes all variants."""
+        groups = {}
+        for value in attribute_values:
+            groups.setdefault(value.attribute_id.id, set()).add(value.id)
+        if not groups:
+            return self
+
+        def matches(variant):
+            values = (
+                variant.product_template_attribute_value_ids.product_attribute_value_id.ids
+            )
+            return all(not accepted.isdisjoint(values) for accepted in groups.values())
+
+        return self.filtered(matches)
+
     def write(self, vals):
         """M2M creates run before the inverse; give new images their owner and scope."""
         commands = vals.get("image_ids") or []

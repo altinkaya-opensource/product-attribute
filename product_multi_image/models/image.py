@@ -68,19 +68,7 @@ class Image(models.Model):
     def _matching_image_variants(self, variants):
         """Return variants matching at least one value of each selected attribute."""
         self.ensure_one()
-        groups = {}
-        for value in self.attribute_value_ids:
-            groups.setdefault(value.attribute_id.id, set()).add(value.id)
-        if not groups:
-            return variants
-
-        def matches(variant):
-            values = (
-                variant.product_template_attribute_value_ids.product_attribute_value_id.ids
-            )
-            return all(not accepted.isdisjoint(values) for accepted in groups.values())
-
-        return variants.filtered(matches)
+        return variants._filter_by_media_attribute_values(self.attribute_value_ids)
 
     @api.depends_context("active_test")
     @api.depends(
