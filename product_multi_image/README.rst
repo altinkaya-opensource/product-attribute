@@ -52,8 +52,9 @@ You can manage your images at Product template level:
 #. Go to *Sales > Products > Products* and choose a product template.
 #. Go to the *Images* tab.
 #. Add a new image or edit the existing ones.
-#. You can select for which variants you want to make available the image.
-   Keep it empty for making visible in all.
+#. Select attribute values to limit the image to matching variants. A variant
+   must match one selected value of each attribute. Leave the field empty
+   to show the image for every variant.
 #. Refresh the page.
 #. The first image in the collection is the main image for the product
    template.
@@ -63,12 +64,12 @@ into account this behaviour:
 
 #. Go to *Sales > Products > Product Variants* and choose a product variant.
 #. If you add an image here, the image is actually added to the product
-   template, and restricted to this variant.
+   template using this variant's attribute values.
 #. When editing an existing image, the image is changed generally for all
    the variants where is enabled, not only for this variant.
 #. When removing an image from this form, if the image is only in this variant,
    the image is removed. Otherwise, the image gets restricted to the rest of
-   the variants where is available.
+   the remaining variants when attribute values can express that selection.
 
 .. image:: https://odoo-community.org/website/image/ir.attachment/5784_f2813bd/datas
    :alt: Try me on Runbot

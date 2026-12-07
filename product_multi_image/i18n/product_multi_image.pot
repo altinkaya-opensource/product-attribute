@@ -91,3 +91,13 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:product_multi_image.image_kanban_view
 msgid "variant(s)"
 msgstr ""
+
+#. module: product_multi_image
+#: model:ir.model.fields,field_description:product_multi_image.field_base_multi_image_image__attribute_value_ids
+msgid "Attribute values"
+msgstr ""
+
+#. module: product_multi_image
+#: model:ir.model.fields,help:product_multi_image.field_base_multi_image_image__attribute_value_ids
+msgid "Leave empty for all variants. Match one selected value per attribute."
+msgstr ""

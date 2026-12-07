@@ -10,10 +10,12 @@
         <field name="mode">primary</field>
         <field name="arch" type="xml">
             <field name="load_from" position="after">
+                <field name="image_template_id" invisible="1" />
                 <field
-                    name="product_variant_ids"
+                    name="attribute_value_ids"
                     widget="many2many_tags"
-                    domain="[('product_tmpl_id', '=', owner_id)]"
+                    domain="[('pav_attribute_line_ids.product_tmpl_id', '=', image_template_id)]"
+                    options="{'no_create': True}"
                     placeholder="(keep empty for being visible for all variants)"
                 />
                 <field name="is_published" />
@@ -28,16 +30,16 @@
         <field name="mode">primary</field>
         <field name="arch" type="xml">
             <xpath expr="//table[@name='main_table']//h4" position="after">
-                <field name="product_variant_ids" />
+                <field name="attribute_value_ids" />
                 <field name="product_variant_count" />
             </xpath>
             <xpath expr="//table[@name='main_table']//h4/../.." position="after">
                 <tr>
                     <td>
-                        <span t-if="record.product_variant_count.value == 0">
+                        <span t-if="!record.attribute_value_ids.raw_value.length">
                             <i>Visible in all variants</i>
                         </span>
-                        <span t-if="record.product_variant_count.value != 0">
+                        <span t-if="record.attribute_value_ids.raw_value.length">
                             <i>Visible in <field
                                     name="product_variant_count"
                                 /> variant(s)</i>

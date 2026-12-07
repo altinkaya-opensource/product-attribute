@@ -54,9 +54,8 @@ class TestProductMultiImage(common.TransactionCase):
                         0,
                         0,
                         {
-                            "storage": "db",
                             "name": "Image 1",
-                            "file_db_store": self.transparent_image,
+                            "image_1920": self.transparent_image,
                             "owner_model": "product.template",
                         },
                     ),
@@ -64,9 +63,8 @@ class TestProductMultiImage(common.TransactionCase):
                         0,
                         0,
                         {
-                            "storage": "db",
                             "name": "Image 2",
-                            "file_db_store": self.black_image,
+                            "image_1920": self.black_image,
                             "owner_model": "product.template",
                         },
                     ),
@@ -81,19 +79,26 @@ class TestProductMultiImage(common.TransactionCase):
         self.assertEqual(len(self.product_1.image_ids), 2)
         self.assertEqual(len(self.product_2.image_ids), 2)
 
+    def test_attribute_values_and_general_image(self):
+        image, general = self.product_template.image_ids
+        image.attribute_value_ids = (
+            self.product_1.product_template_attribute_value_ids.product_attribute_value_id
+        )
+        self.assertEqual(self.product_1.image_ids, image | general)
+        self.assertEqual(self.product_2.image_ids, general)
+        image.attribute_value_ids = [(5, 0, 0)]
+        self.assertEqual(self.product_2.image_ids, image | general)
+
     def test_restrict_one_image(self):
         self.product_template.image_ids[0].product_variant_ids = [
             (6, 0, self.product_1.ids)
         ]
         self.assertEqual(len(self.product_1.image_ids), 2)
         self.assertEqual(len(self.product_2.image_ids), 1)
-        self.assertEqual(self.product_1.image_1920, self.transparent_image)
-        self.assertEqual(self.product_2.image_1920, self.black_image)
+        self.assertEqual(self.product_2.image_ids, self.product_template.image_ids[1:])
 
     def test_add_image_variant(self):
-        self.product_1.image_ids = [
-            (0, 0, {"storage": "db", "file_db_store": self.grey_image})
-        ]
+        self.product_1.image_ids = [(0, 0, {"image_1920": self.grey_image})]
         self.product_template.refresh()
         self.assertEqual(len(self.product_template.image_ids), 3)
         self.assertEqual(
@@ -132,9 +137,8 @@ class TestProductMultiImage(common.TransactionCase):
                         0,
                         0,
                         {
-                            "storage": "db",
                             "name": "Image 1",
-                            "file_db_store": self.transparent_image,
+                            "image_1920": self.transparent_image,
                             "owner_model": "product.template",
                         },
                     )
@@ -180,7 +184,8 @@ class TestProductMultiImage(common.TransactionCase):
             (6, 0, self.product_1.ids)
         ]
         self.product_1.unlink()
-        self.assertEqual(len(self.product_template.image_ids), 1)
+        self.assertEqual(len(self.product_template.image_ids), 2)
+        self.assertTrue(self.product_template.image_ids[0].attribute_value_ids)
 
     def test_image_product_variant_count(self):
         """It should provide a total of variants related to image"""
