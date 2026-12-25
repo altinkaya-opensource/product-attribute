@@ -10,6 +10,8 @@ class ProductTemplate(models.Model):
     _inherit = [_name, "base_multi_image.owner"]
 
     def set_image_1920(self):
+        # owner_id is a plain integer, so new images do not refresh the gallery.
+        self.invalidate_recordset(["image_ids"])
         for template in self:
             # If the template has no images, set image_1920 to False
             if not template.image_ids:
@@ -23,7 +25,6 @@ class ProductTemplate(models.Model):
         res = super().write(vals)
 
         if vals.get("image_ids"):
-            self.set_image_1920()   
+            self.set_image_1920()
 
         return res
-            
